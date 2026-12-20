@@ -151,7 +151,7 @@ main>section:last-child{border-bottom:0}
 <div class="stp"><span class="pill">Étape 1 sur 7 · Avant le départ</span><p class="ann"><b aria-hidden="true">✈</b> Mesdames et messieurs, avant l'embarquement, notez l'adresse de destination. À votre arrivée, scannez le QR code pour rejoindre le wifi de bord.</p></div>
 <div class="info" id="info-view"></div>
 <div class="wifi" id="wifi" hidden><div class="qr" id="qr"></div><div><h3>Se connecter au wifi</h3><p>Réseau : <b id="w-ssid"></b></p><p>Ouvre l'appareil photo du téléphone et vise le QR code : il propose de rejoindre le réseau, sans rien taper. Ça marche sur iPhone et Android.</p><p class="mut">Pour les autres, copie le code puis colle-le dans les réglages wifi.</p><p><button type="button" id="w-copy">Copier le code wifi</button> <span class="mut" id="w-msg"></span></p></div></div>
-<details class="own jp-d"><summary>💾 Sauvegarde des données (commandant)</summary><p class="mut">Exporter télécharge toutes les données du site. Importer recopie une sauvegarde (fichier .json) dans la base.</p><p style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="g" id="bk-exp">Exporter</button><label class="g" style="display:inline-flex;gap:8px;align-items:center;cursor:pointer">Importer un fichier<input type="file" id="bk-imp" accept=".json,application/json" style="width:auto"></label></p><p id="bk-msg" class="mut"></p></details>
+<details class="own jp-d"><summary>💾 Sauvegarde des données (commandant)</summary><p class="mut">Exporter télécharge toutes les données du site. Importer recopie une sauvegarde (fichier .json) dans la base : clique sur « Importer un fichier » ou glisse le fichier ici.</p><p style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="g" id="bk-exp">Exporter</button><label class="g" style="display:inline-flex;gap:8px;align-items:center;cursor:pointer">Importer un fichier<input type="file" id="bk-imp" accept=".json,application/json" style="width:auto"></label></p><p id="bk-msg" class="mut"></p></details>
 <details id="info-edit" class="own"><summary>Modifier les infos (organisateur)</summary>
 <form class="f" id="nf" style="margin-top:10px">
 <label style="grid-column:1/-1">Adresse<input id="n-addr" maxlength="160"></label>
@@ -935,7 +935,7 @@ render();
   const MAP={},ONE={info:1,huntmeta:1,play:1};
   const sub=(k,priv)=>db.collection(k).onSnapshot(s=>{clearTimeout(t);if(!priv)note('');
     if(MAP[k]){st.meals={};s.docs.forEach(d=>st.meals[d.id]=d.data())}else if(ONE[k]){st[k]=s.docs.find(d=>d.id==='main')?.data()||{}}else st[k]=s.docs.map(d=>({...d.data(),id:d.id}));
-    if(k==='huntmeta'){document.body.classList.toggle('owner',s.docs.some(d=>d.id==='main'))}render()},
+    if(k==='huntmeta'){document.body.classList.add('owner')}render()},
     e=>{clearTimeout(t);if(!priv)note('Lecture impossible : '+(e?.message||e))});
   ['guests','items','expenses','info','play','teams'].forEach(k=>sub(k));
   ['hunt','huntmeta'].forEach(k=>sub(k,true));
@@ -953,5 +953,6 @@ $("bk-exp").addEventListener("click",()=>{const o={};const add=(c,id,d)=>{(o[c]=
 $("bk-imp").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(_){$("bk-msg").textContent="Fichier illisible.";return}
  let n=0,bad=0;for(const [c,docs] of Object.entries(o))for(const [id,d] of Object.entries(docs)){try{await __mma.db.doc(c+"/"+id).set(d);n++}catch(err){bad++;console.warn(c,id,err)}}
  $("bk-msg").textContent=n+" éléments importés"+(bad?", "+bad+" refusés":"")+".";e.target.value=""})}</script>
+<script>{const i=document.getElementById("bk-imp"),p=i&&i.closest("details");if(p){p.addEventListener("dragover",e=>{e.preventDefault();p.style.outline="3px dashed #ffe23a"});p.addEventListener("dragleave",()=>{p.style.outline=""});p.addEventListener("drop",e=>{e.preventDefault();p.style.outline="";const f=e.dataTransfer.files[0];if(!f)return;const t=new DataTransfer();t.items.add(f);i.files=t.files;i.dispatchEvent(new Event("change"))})}}</script>
 </body>
 </html>
