@@ -44,6 +44,13 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;
 .srefl{transform-box:fill-box;transform-origin:center;animation:srf 3s ease-in-out infinite alternate}
 @keyframes srf{from{transform:scaleX(.82);opacity:.6}to{transform:scaleX(1.1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.pin,.pfl,.cld,.wv,.srefl{animation:none}}
+.lockc{display:none;margin:18px 0;padding:22px 20px;border:3px solid #2b2a7a;border-radius:18px;background:#fff;box-shadow:6px 6px 0 #2b2a7a;text-align:center}
+.lockc .lk{font-family:'Titan One',sans-serif;font-size:1.25em;color:#e8202a;margin:0 0 8px}
+body.prelock:not(.owner) .lockc,body.prelock.asguest .lockc{display:block}
+body.prelock:not(.owner) :is(#t-depenses,#t-rembours)>:not(h2,.stp,.lockc,.nxp),body.prelock.asguest :is(#t-depenses,#t-rembours)>:not(h2,.stp,.lockc,.nxp){display:none!important}
+.npre{display:none}body.prelock:not(.owner) .npre,body.prelock.asguest .npre{display:inline-flex}body.prelock:not(.owner) .npost,body.prelock.asguest .npost{display:none}
+body.prelock:not(.owner) :is([data-t=depenses],[data-t=rembours]) small,body.prelock.asguest :is([data-t=depenses],[data-t=rembours]) small{font-size:0}
+body.prelock:not(.owner) :is([data-t=depenses],[data-t=rembours]) small::before,body.prelock.asguest :is([data-t=depenses],[data-t=rembours]) small::before{content:"🔒";font-size:11px}
 </style><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/firebase@13.4.0/firebase-app-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/firebase@13.4.0/firebase-auth-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/firebase@13.4.0/firebase-firestore-compat.js"></script><script src="fb.js"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#5b52e8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MMA Club"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head>
 <body>
@@ -236,12 +243,13 @@ main>section:last-child{border-bottom:0}
 <h2>La playlist du week-end</h2>
 <div class="stp"><span class="pill">Étape 5 sur 7 · Divertissement à bord</span><p class="ann"><b aria-hidden="true">✈</b> Le programme musical est fourni par les passagers : ajoutez vos sons à la playlist du week-end.</p></div>
 <div class="spot" id="spot"></div>
-<p class="nxp"><button type="button" class="nx" data-nx="depenses">Étape suivante : Duty free →</button></p>
+<p class="nxp"><button type="button" class="nx npre" data-nx="jeu">Étape suivante : Escale surprise →</button><button type="button" class="nx npost" data-nx="depenses">Étape suivante : Duty free →</button></p>
 </section>
 
 <section id="t-depenses" class="rv">
 <h2>Dépenses partagées</h2>
 <div class="stp"><span class="pill">Étape 6 sur 7 · Achats à bord</span><p class="ann"><b aria-hidden="true">✈</b> Les courses de nourriture sont faites à l'avance par les commandants. Pour tout autre achat partagé, notez qui a payé et avec qui il est partagé.</p></div>
+<div class="lockc"><p class="lk">🔒 Ouverture le mercredi 30 décembre</p><p>Pendant le week-end, chacun notera ici ce qu'il a payé pour le groupe (essence, péage, bouteilles…) et avec qui c'est partagé. Rien à faire pour l'instant : les courses de nourriture sont déjà prises en charge par les commandants.</p></div>
 <p class="mut">« Tout le monde » partage entre tous les passagers enregistrés. L'étape suivante calcule qui vire combien à qui.</p>
 <form class="f" id="ef">
 <label>Intitulé<input id="e-label" required maxlength="80" placeholder="Essence, péage, bouteilles…"></label>
@@ -261,6 +269,7 @@ main>section:last-child{border-bottom:0}
 <section id="t-rembours" class="rv">
 <h2>Qui vire combien à qui</h2>
 <div class="stp"><span class="pill">Étape 7 sur 7 · Atterrissage</span><p class="ann"><b aria-hidden="true">✈</b> Avant de quitter l'appareil, effectuez vos virements : voici qui doit combien à qui.</p></div>
+<div class="lockc"><p class="lk">🔒 Ouverture le mercredi 30 décembre</p><p>À la fin du séjour, cette page calculera automatiquement qui doit virer combien à qui, avec le solde de chacun et un récap à copier dans Tricount ou le groupe WhatsApp.</p></div>
 <div class="settle" id="settle"></div>
 <h3 style="margin-top:24px">Le compte de chacun</h3>
 <div class="scroll"><table class="stack" id="bt"><thead><tr><th>Passager</th><th>A payé</th><th>Sa part</th><th>Solde</th></tr></thead><tbody></tbody></table></div>
@@ -336,6 +345,7 @@ main>section:last-child{border-bottom:0}
 <div id="jf-prev" class="jf-prev"></div>
 </details>
 </div>
+<p class="nxp"><button type="button" class="nx g" data-nx="presences">Retour à ma fiche (Check-in) ↑</button></p>
 <div id="jf-sheets" class="jf-sheets" aria-hidden="true"></div>
 </section>
 </main></div></div>
@@ -563,6 +573,7 @@ async function del(path){if(db)try{await db.doc(path).delete()}catch(e){note('Su
 /* navigation : un onglet à la fois */
 const tabs=[...document.querySelectorAll('#tabs button')];
 const SM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+document.body.classList.toggle('prelock',new Date()<new Date(2026,11,30));setInterval(()=>document.body.classList.toggle('prelock',new Date()<new Date(2026,11,30)),36e5);
 function showSec(t,scroll=true){const sec=$('t-'+t);if(!sec)return false;document.querySelectorAll('main>section[id^="t-"]').forEach(x=>x.classList.toggle('off',x!==sec));sec.classList.add('in');mark(t);if(scroll)sec.scrollIntoView({behavior:SM()});return true}
 tabs.forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.t,sec=$('t-'+t);if(!sec||sec.hidden)return;
   if(location.hash==='#'+t)showSec(t);else location.hash=t}));
