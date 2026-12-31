@@ -99,6 +99,10 @@ body.prelock:not(.owner) :is([data-t=depenses],[data-t=rembours]) small::before,
 .dc-ph{position:absolute;width:clamp(140px,24vw,250px);height:auto;opacity:.7;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 45%,transparent 100%);filter:saturate(1.1) hue-rotate(-8deg);mix-blend-mode:luminosity;animation:dcph var(--d) ease-in-out var(--dl) infinite alternate}
 @keyframes dcph{0%{transform:translate(0,0) rotate(0) scale(1);opacity:.55}50%{opacity:.85}100%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.08);opacity:.6}}
 @media (prefers-reduced-motion:reduce){.dc-ph{animation:none}}
+.pmu{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(232,32,42,.92);animation:pmuf .5s steps(2) infinite}.pmu[hidden]{display:none}
+@keyframes pmuf{50%{background:rgba(43,42,122,.94)}}
+.pmu-c{text-align:center;padding:20px}.pmu-b{font-size:clamp(70px,18vw,160px);margin:0;animation:pmub .25s ease-in-out infinite alternate}@keyframes pmub{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+.pmu-t{font-family:'Titan One',sans-serif;font-size:clamp(44px,11vw,120px);line-height:1;color:#ffe23a;-webkit-text-stroke:5px #2b2a7a;paint-order:stroke fill;margin:10px 0 26px;animation:dcp .6s ease-out infinite}
 </style><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/firebase@13.4.0/firebase-app-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/firebase@13.4.0/firebase-auth-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/firebase@13.4.0/firebase-firestore-compat.js"></script><script src="fb.js"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#5b52e8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MMA Club"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head>
 <body>
@@ -206,6 +210,7 @@ main>section:last-child{border-bottom:0}
 .legend i{display:inline-block;width:18px;height:12px;vertical-align:middle;margin-right:6px}
 </style>
 <div class="lay w">
+<div class="pmu" id="pmu" hidden role="alertdialog" aria-label="C'est l'heure du PMU"><div class="pmu-c"><p class="pmu-b">🔔</p><p class="pmu-t">C'est l'heure du PMU !</p><a class="nx" id="pmu-yt" href="https://www.youtube.com/results?search_query=john+cena+theme+song" target="_blank" rel="noopener" style="margin-right:10px">🎺 Musique de John Cena</a><button type="button" class="nx" id="pmu-x">Couper l'alarme</button></div></div>
 <nav class="side" id="tabs" aria-label="Sections">
 <button data-t="infos"><i></i><small>1</small> <span class="tn">Plan de vol<em>infos pratiques</em></span></button>
 <button data-t="presences"><i></i><small>2</small> <span class="tn">Check-in<em>qui vient, quand</em></span></button>
@@ -1049,6 +1054,15 @@ document.addEventListener('fullscreenchange',()=>setTimeout(fit,150));
 })();
 (()=>{const pl=$('dc-plane');if(!pl)return;const R=[['62vh','-12vh','-17deg'],['30vh','32vh','0deg'],['-8vh','58vh','15deg'],['55vh','8vh','-10deg'],['10vh','40vh','7deg']];let k=0;
  const set=()=>{const r=R[k++%R.length];pl.style.setProperty('--y0',r[0]);pl.style.setProperty('--y1',r[1]);pl.style.setProperty('--r',r[2])};set();pl.addEventListener('animationiteration',set)})();
+/* alarme PMU : 1er janvier 00:30 heure de Paris (23:30 UTC) */
+(()=>{const T=Date.UTC(2026,11,31,23,30,0),END=T+20*60e3,K='mma-pmu-off';let ac,iv,on=false;
+ const beep=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const t=ac.currentTime;[0,.18,.36].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=d===.18?1320:990;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.35,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.15);o.connect(g).connect(ac.destination);o.start(t+d);o.stop(t+d+.16)})}catch(_){}};
+ const start=()=>{if(on||localStorage.getItem(K))return;on=true;$('pmu').hidden=false;beep();iv=setInterval(beep,700);navigator.vibrate?.([400,200,400,200,400])};
+ const stop=()=>{on=false;$('pmu').hidden=true;clearInterval(iv);localStorage.setItem(K,'1')};
+ $('pmu-x').addEventListener('click',stop);$('pmu').addEventListener('click',()=>{beep()});
+ document.addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(_){}},{once:true});
+ const chk=()=>{const n=Date.now();if(n>=T&&n<END)start()};chk();setInterval(chk,1000);
+ window.__pmuTest=()=>{localStorage.removeItem(K);start()};})();
 function rSuivi(){const gs=st.guests,ids=new Set(gs.map(g=>g.id)),miss=PAX.filter(x=>!ids.has(x.id)),may=gs.filter(g=>g.status==='peut'),nom=gs.filter(g=>!Array.isArray(g.m));
   const chips=a=>a.length?a.map(n=>`<span class="tag">${esc(n)}</span>`).join(' '):'<span class="mut">Personne 🎉</span>';
   const url='https://mmaclubfestival.github.io/';
