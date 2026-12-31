@@ -1,0 +1,1 @@
+window.FB_CONFIG={apiKey:"AIzaSyA-Q0X8kn34aeJ5TNacDEm1GYVxDu9oeo0",authDomain:"mma-club-festival.firebaseapp.com",projectId:"mma-club-festival",storageBucket:"mma-club-festival.firebasestorage.app",messagingSenderId:"750285081369",appId:"1:750285081369:web:68799abf954da39ef51388"};
